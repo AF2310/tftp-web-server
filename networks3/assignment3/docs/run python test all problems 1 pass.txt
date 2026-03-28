@@ -1,0 +1,79 @@
+[Running] python -u "d:\Ecole\COURS SUEDE\Computer network\assignement 3\assignment3\archive\test_tftp.py"
+Server:         127.0.0.1:4970
+Read file:      2kb.png  (must exist in server READDIR)
+Write file:     test_upload.txt  (will be created in server WRITEDIR)
+
+Checking server connectivity... OK
+
+============================================================
+TEST 1: RRQ no-ACK retransmission
+  Send RRQ, never ACK. Expect server retransmits DATA #1.
+============================================================
+ Sent RRQ for "2kb.png"
+ DATA block=1 len=512   from ('127.0.0.1', 53033)
+ DATA block=1 len=512   from ('127.0.0.1', 53033)
+ DATA block=1 len=512   from ('127.0.0.1', 53033)
+ DATA block=1 len=512   from ('127.0.0.1', 53033)
+ DATA block=1 len=512   from ('127.0.0.1', 53033)
+ ERR code=1 msg="Timeout"   from ('127.0.0.1', 53033)
+[*] Socket timed out (no more packets)
+
+  [PASS] Server retransmitted DATA#1  5
+  [PASS] Server sent ERROR after giving up: code=1 "Timeout"
+  Total packets: 6
+
+============================================================
+TEST 2: RRQ wrong ACK block# (99)
+ Send RRQ, get DATA#1, ACK with block 99.
+============================================================
+ Sent RRQ for "2kb.png"
+ DATA block=1 len=512   from ('127.0.0.1', 64193)
+ Sent ACK with WRONG block# 99
+[*] Socket timed out
+
+  [PASS] Server did NOT advance to block 2 (correct)
+  Total packets: 1
+
+============================================================
+TEST 3: RRQ wrong ACK block# (0, off-by-one)
+  Send RRQ, get DATA#1, ACK with block 0.
+============================================================
+ Sent RRQ for "2kb.png"
+ DATA block=1 len=512   from ('127.0.0.1', 64195)
+ Sent ACK with WRONG block# 0 (expected 1)
+[*] Socket timed out
+
+  [PASS] Server did NOT advance to block 2 (correct)
+  Total packets: 1
+
+============================================================
+TEST 4: WRQ no-DATA retransmission
+ Send WRQ, never send DATA. Expect server retransmits ACK#0.
+============================================================
+ Sent WRQ for "test_upload.txt"
+ ACK block=0   from ('127.0.0.1', 56879)
+ ACK block=0   from ('127.0.0.1', 56879)
+ ACK block=0   from ('127.0.0.1', 56879)
+ ACK block=0   from ('127.0.0.1', 56879)
+ ACK block=0   from ('127.0.0.1', 56879)
+ ERR code=1 msg="Timeout"   from ('127.0.0.1', 56879)
+[*] Socket timed out (no more packets)
+
+  [PASS] Server retransmitted ACK#0  5
+  [PASS] Server sent ERROR after giving up: code=1 "Timeout"
+  Total packets: 6
+
+
+============================================================
+  TEST SUMMARY
+============================================================
+  [PASS ]  RRQ no-ACK retransmission
+  [PASS ]  RRQ no-ACK retransmission (error sent)
+  [PASS ]  RRQ wrong ACK block# (99)
+  [PASS ]  RRQ wrong ACK block# (0, off-by-one)
+  [PASS ]  WRQ no-DATA retransmission
+  [PASS ]  WRQ no-DATA retransmission (error sent)
+------------------------------------------------------------
+  Total: 6  |  Passed: 6  |  Failed: 0
+  All tests passed! 
+============================================================
